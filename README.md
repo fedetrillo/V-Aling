@@ -6,8 +6,7 @@ LUNA's own time-stretch. The unedited take is kept in a new version (V2) first, 
 always go back.
 
 <p>
-  <img src="docs/screenshot-dark.png" alt="V-Align, dark theme" width="460">
-  <img src="docs/screenshot-grey.png" alt="V-Align, grey theme" width="460">
+  <img src="docs/screenshot.png" alt="V-Align" width="900">
 </p>
 
 ## This is a beta: help us improve it

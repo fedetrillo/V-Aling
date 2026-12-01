@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — 2026-11-30
+
+- When LUNA closes the window or quits, the Add On now closes its connection to LUNA and stops, instead of staying behind.
+- **Memory:** closing the window now unloads the Add On, so LUNA gets its memory back; it opens fresh next time.
+- **Solid colours:** the accent colour is now one flat colour, without gradients.
+
 ## 0.10.0 — 2026-11-28
 
 - **New method: Warp (now the default).** Instead of cutting the double into pieces, V-Align puts LUNA warp markers on the same clip: each point where the double drifts is pinned to where it belongs and LUNA stretches between them. No cuts, no crossfades, nothing to consolidate, and far fewer edits. Uses LUNA Builder SDK 3.1.2 Update 1.

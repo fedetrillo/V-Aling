@@ -8,7 +8,7 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const VERSION = '0.10.0';
+  const VERSION = '0.11.0';
   const KEY = 'com.fedetrillo.align.';
   const store = {
     get: (k) => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } },
@@ -103,7 +103,7 @@
     $('lang').replaceChildren(...Object.keys(I18N).map((c) => Object.assign(document.createElement('option'), { value: c, textContent: I18N[c]._name })));
     $('lang').value = lang;
     $('legend').innerHTML = `<span><i style="background:var(--lead)"></i>${t('lgLead')}</span><span><i style="background:var(--before)"></i>${t('lgB')}</span><span><i style="background:var(--acc)"></i>${t('lgA')}</span>`;
-    $('strLabel').textContent = t('strength'); $('precLabel').textContent = t('prec');
+    $('secTitle').textContent = t('apply1'); $('strLabel').textContent = t('strength'); $('precLabel').textContent = t('prec');
     $('strength').value = opts.strength; $('strOut').textContent = `${opts.strength} %`;
     $('prec').replaceChildren(...PREC.map(([v, k]) => { const b = document.createElement('button'); b.textContent = t(k); b.title = t(k + 'T'); b.className = opts.tol === v ? 'on' : ''; b.onclick = () => { opts.tol = v; save(); paintStatic(); recompute(true); }; return b; }));
     $('methodLabel').textContent = t('method');
