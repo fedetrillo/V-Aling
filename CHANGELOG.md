@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **LUNA Builder SDK 3.1.3:** `vendor/luna.global.js` is now the 3.1.3 build (was 3.1.2). The manifest drops the unused `engines` field.
+
 ## 0.11.0 — 2026-11-30
 
 - When LUNA closes the window or quits, the Add On now closes its connection to LUNA and stops, instead of staying behind.
