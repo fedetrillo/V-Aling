@@ -144,13 +144,45 @@
       // The first and last piece of a stretch of clip only move: the match is least sure at a
       // clip's edges, and those edges have no neighbour to join, so no stretch is needed there.
       const f = out[first], l = out[out.length - 1];
+      // Long ones that really drift keep their stretch: moving them whole would put them out of time.
+      const rigid = (p) => p.b - p.a <= 4 * o.minLen || Math.abs((p.tb - p.b) - (p.ta - p.a)) <= o.tol;
       if (out.length - first > 1) {
-        f.ta = f.tb - (f.b - f.a);
-        l.tb = l.ta + (l.b - l.a);
+        if (rigid(f)) f.ta = f.tb - (f.b - f.a);
+        if (rigid(l)) l.tb = l.ta + (l.b - l.a);
       } else { const m = (f.ta - f.a + f.tb - f.b) / 2; f.ta = f.a + m; f.tb = f.b + m; }
       j = k;
     }
     return out;
+  }
+
+  /**
+   * Leave what is already in time alone. A match is never exact: on steady material it wanders by
+   * a few ms with nothing really late. Wherever the shift stays within `tol` points, the double
+   * stays where it is; an excursion past `tol` counts if a clear onset of the double is in it,
+   * or if it is too large (over 3 x tol) or too long (over `long` points) to be that wander.
+   */
+  function settle(map, dblF, tol, long) {
+    const n = map.length, out = Float64Array.from(map);
+    for (let j = 0; j < n;) {
+      const off = Math.abs(map[j] - j) > tol;
+      let k = j, real = false;
+      while (k < n && (Math.abs(map[k] - k) > tol) === off) { if (isOnset(dblF, k) || Math.abs(map[k] - k) > 3 * tol) real = true; k++; }
+      if (!off || !(real || k - j > long)) for (let q = j; q < k; q++) out[q] = q;
+      j = k;
+    }
+    for (let k = 1; k < n; k++) if (out[k] < out[k - 1] + 0.05) out[k] = out[k - 1] + 0.05;
+    return out;
+  }
+  const isOnset = (f, j) => j > 0 && f.rise[j] > 0.5 && f.rise[j] >= f.rise[j - 1];
+
+  /** Clear onsets per second of sounding audio: what the match has to hold on to. */
+  function onsetRate(f, ms) {
+    let c = 0, on = 0;
+    for (let j = 1; j < f.rise.length; j++) {
+      if (f.lv[j] >= 0.12) on++;
+      if (isOnset(f, j) && !(f.rise[j + 1] > f.rise[j])) c++;
+    }
+    return on ? c / ((on * ms) / 1000) : 0;
   }
 
   /** How far apart the onsets of two envelopes are, on average, in points (for the before/after readout). */
@@ -182,7 +214,7 @@
     const band = Math.max(2, Math.round(o.maxShift / ms));
     const raw = warp(lead, dbl, band);
     const map = smoothShift(raw, Math.max(1, Math.round(15 / ms)));
-    const ps = linePieces(dblPeaks, dbl, map, { strength: o.strength, tol: (o.tol ?? 5) / ms, minLen: Math.round((o.minPiece ?? 60) / ms), snap: Math.round(40 / ms) });
+    const ps = linePieces(dblPeaks, dbl, settle(map, dbl, (o.tol ?? 5) / ms, Math.round(500 / ms)), { strength: o.strength, tol: (o.tol ?? 5) / ms, minLen: Math.round((o.minPiece ?? 60) / ms), snap: Math.round(40 / ms) });
     const before = onsetGap(lead, dbl, map) * ms;
     // What is left: for every sung point of the double, how far its piece puts it from where the
     // match says it belongs.
@@ -193,8 +225,8 @@
       ae += Math.abs(to - map[j]); ac++;
     }
     const after = ac ? (ae / ac) * ms : 0;
-    return { map, pieces: ps, before, after, moved: ps.filter((p) => Math.abs(p.ta - p.a) > 0.25 || Math.abs(p.tb - p.b) > 0.25).length };
+    return { map, pieces: ps, before, after, onsetRate: onsetRate(dbl, ms), moved: ps.filter((p) => Math.abs(p.ta - p.a) > 0.25 || Math.abs(p.tb - p.b) > 0.25).length };
   }
 
-  root.AlignCore = { features, warp, smoothShift, pieces, linePieces, warped, align, toDb };
+  root.AlignCore = { features, warp, smoothShift, pieces, linePieces, settle, onsetRate, warped, align, toDb };
 })(typeof window !== 'undefined' ? window : globalThis);
