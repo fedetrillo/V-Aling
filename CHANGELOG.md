@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.1 — 2026-12-30
+
+- **Edit groups:** LUNA copies cuts and warp markers to every track in the same edit group, which could spoil tracks that were already aligned. V-Align now checks this first and changes nothing until you ungroup or suspend groups.
+- **Clips that already have warp or time-stretch** are left alone with the Warp method, with a notice. Before, new markers were mixed with the old ones and some landed in the wrong place.
+- **What is already in time stays where it is.** Shifts within the chosen precision no longer make markers or cuts. On steady material, such as dense guitars, V-Align used to move hundreds of points that were not late.
+- Tracks LUNA gives no waveform for are now shown as not read, and read again a few times, instead of being skipped without a word.
+- A notice when a double has few clear attacks to match, so you know to check it by ear.
+- The report now includes edit groups, clips that could not be read and every marker that failed.
+
 ## 0.11.0 — 2026-11-30
 
 - When LUNA closes the window or quits, the Add On now closes its connection to LUNA and stops, instead of staying behind.

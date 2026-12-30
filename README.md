@@ -35,6 +35,10 @@ what you heard. Every report helps.
 - **Warp or Pieces.** Warp sounds natural when the double is already close to the lead (small
   offsets, up to about 50 ms). When it has to move a lot, the stretching shows: use **Pieces**, or
   move the take closer by hand first. V-Align warns you when the measured offset is large.
+- **Ungroup first.** LUNA copies edits to every track in the same edit group, so V-Align will not
+  align a grouped track until you ungroup it or suspend groups.
+- **Aligning again.** With Warp, clips that already have warp or time-stretch are left alone. Go
+  **Back to original** first, then align again.
 - V-Align compares the shape of the voices (when each syllable starts), not their pitch, so it
   works best on a double of the same line by the same singer.
 - Whole songs work, but take longer and ask a lot of LUNA (hundreds of stretched pieces). If
